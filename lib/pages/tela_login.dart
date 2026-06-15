@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import './tela_Revisao.dart';
+import './tela_cadastro.dart';
+import './tela_home.dart';
 
 class TelaLogin extends StatefulWidget {
   const TelaLogin({super.key});
@@ -9,24 +10,10 @@ class TelaLogin extends StatefulWidget {
 }
 
 class _TelaLoginState extends State<TelaLogin> {
-  final TextEditingController emailController =
-      TextEditingController(); //Controla o campo de email
-  final TextEditingController senhaController =
-      TextEditingController(); //Controla o campo de senha
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController senhaController = TextEditingController();
 
-  String mensagemErro =
-      ''; //Guarda a mensagem de erro que pode aparecer na tela
-
-  bool emailValido(String email) {
-    final regex = RegExp(r'^[\w\.-]+@[\w\.-]+\.\w+$'); //A tabela regex nada mais é que a validacao dos caracteres, para ver se esta tudo correto
-    return regex.hasMatch(email);
-  }
-
-
-//r'^[\w\.-]+@[\w\.-]+\.\w+$' é o Texto antes do @
-//+@ o Simbolo
-//[\w\.-] Texto depois do @
-//\.\w+$ essa parte é o .COM
+  String mensagemErro = '';
 
 
   @override
@@ -36,91 +23,107 @@ class _TelaLoginState extends State<TelaLogin> {
         title: const Text('Login'),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.lock,
-                size: 80,
-                color: Colors.blue,
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Tela de Login',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
+        child: SingleChildScrollView( // Adicionado para evitar erro de overflow se o teclado subir
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.lock,
+                  size: 80,
+                  color: Colors.blue,
                 ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Digite seu email e senha para acessar o app.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
+                const SizedBox(height: 20),
+                const Text(
+                  'Login',
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                 ),
-              ),
-              TextField(
-                //TextField é oque utilizamos para o usuario poder escrever
-                controller:
-                    emailController, //Controller liga o campo controlador (que criamos no comeco da lasse telaloginstate)
-                keyboardType: TextInputType
-                    .emailAddress, //Ativando o teclado e definindo o seu tipo
-                decoration: const InputDecoration(
-                  //InputDecoration podemos colocar um exemplo para o usuario, como o nome do textfield, e o hintText
-                  labelText: 'Email', //Texto principal dentro do campo
-                  hintText: 'Digite seu email', //Dica dentro do campo
-                  border: OutlineInputBorder(),
-                  prefix: Icon(Icons.email),
+                const SizedBox(height: 10),
+                const Text(
+                  'Digite seu email e senha para acessar o app.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16),
                 ),
-              ),
-              TextField(
-                controller: senhaController,
-                obscureText: true, //Faz o texto ficar escondido
-                decoration: const InputDecoration(
+                const SizedBox(height: 20),
+                TextField(
+                  controller: emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    hintText: 'Digite seu email',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.email), // Corrigido de prefix para prefixIcon para alinhar melhor
+                  ),
+                ),
+                const SizedBox(height: 15),
+                TextField(
+                  controller: senhaController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
                     labelText: 'Senha',
                     hintText: 'Digite sua senha',
                     border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.lock)),
-              ),
-              const SizedBox(height: 15),
-              Text(
-                mensagemErro, //String que declaramos la em cima, e iremos adicionar a mensagem de erro
-                style: const TextStyle(
-                  color: Colors.red,
-                  fontWeight: FontWeight.bold,
+                    prefixIcon: Icon(Icons.lock),
+                  ),
                 ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton.icon(
-                onPressed: () {
-                  String email = emailController.text;
-                  String senha = senhaController.text;
+                const SizedBox(height: 15),
+                Text(
+                  mensagemErro,
+                  style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                
+                // --- BOTÃO DE ENTRAR (LOGIN) ---
+                ElevatedButton.icon(
+                  onPressed: () {
+                    String email = emailController.text;
+                    String senha = senhaController.text;
 
-                  if (!emailValido(email)) {
-                    setState(() {
-                      mensagemErro = 'Digite um email válido';
-                    });
-                  } else if (senha.isEmpty) {
-                    setState(() {
-                      mensagemErro = 'Digite sua senha';
-                    });
-                  } else {
+                    if (email.isEmpty) {
+                      setState(() {
+                        mensagemErro = 'Digite seu email';
+                      });
+                    } else if (!email.contains('@')) {
+                      setState(() {
+                        mensagemErro = 'Digite um email válido';
+                      });
+                    } else if (senha.isEmpty) {
+                      setState(() {
+                        mensagemErro = 'Digite sua senha';
+                      });
+                    } else {
+                      // Se tudo estiver certo, limpa o erro e navega
+                      setState(() {
+                        mensagemErro = '';
+                      });
+                      Navigator.push(
+                        context,
+                        // Ajuste aqui se a sua tela home se chamar TelaHome() em vez de TelaRevisao()
+                        MaterialPageRoute(builder: (context) => const TelaHome()),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.login),
+                  label: const Text('Entrar'),
+                ),
+                
+                const SizedBox(height: 15),
+
+                // --- BOTÃO DE CADASTRO ---
+                TextButton.icon(
+                  onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const TelaRevisao(),
-                      ),
+                      MaterialPageRoute(builder: (context) => const TelaCadastro()),
                     );
-                  }
-                },
-                icon: const Icon(Icons.login),
-                label: const Text('Entrar'),
-              ),
-            ],
+                  },
+                  icon: const Icon(Icons.person_add),
+                  label: const Text('Criar conta'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
